@@ -45,6 +45,8 @@
             btnGuncelle = new Button();
             btnSil = new Button();
             lblSeciliId = new Label();
+            label7 = new Label();
+            txtAra = new TextBox();
             ((System.ComponentModel.ISupportInitialize)dgvUrunler).BeginInit();
             SuspendLayout();
             // 
@@ -157,17 +159,17 @@
             // dgvUrunler
             // 
             dgvUrunler.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvUrunler.Location = new Point(312, 48);
+            dgvUrunler.Location = new Point(450, 58);
             dgvUrunler.Name = "dgvUrunler";
             dgvUrunler.RowHeadersWidth = 62;
-            dgvUrunler.Size = new Size(360, 358);
+            dgvUrunler.Size = new Size(536, 517);
             dgvUrunler.TabIndex = 13;
             dgvUrunler.CellClick += dgvUrunler_CellClick;
             dgvUrunler.CellContentClick += dgvUrunler_CellContentClick;
             // 
             // btnGuncelle
             // 
-            btnGuncelle.Location = new Point(325, 329);
+            btnGuncelle.Location = new Point(485, 500);
             btnGuncelle.Name = "btnGuncelle";
             btnGuncelle.Size = new Size(112, 34);
             btnGuncelle.TabIndex = 14;
@@ -177,7 +179,7 @@
             // 
             // btnSil
             // 
-            btnSil.Location = new Point(457, 329);
+            btnSil.Location = new Point(616, 500);
             btnSil.Name = "btnSil";
             btnSil.Size = new Size(100, 34);
             btnSil.TabIndex = 15;
@@ -188,18 +190,37 @@
             // lblSeciliId
             // 
             lblSeciliId.AutoSize = true;
-            lblSeciliId.Location = new Point(598, 334);
+            lblSeciliId.Location = new Point(743, 505);
             lblSeciliId.Name = "lblSeciliId";
             lblSeciliId.Size = new Size(22, 25);
             lblSeciliId.TabIndex = 16;
             lblSeciliId.Text = "0";
             lblSeciliId.Visible = false;
             // 
+            // label7
+            // 
+            label7.AutoSize = true;
+            label7.Location = new Point(485, 457);
+            label7.Name = "label7";
+            label7.Size = new Size(231, 25);
+            label7.TabIndex = 17;
+            label7.Text = "Ürün Ara (Ad veya Barkod) :";
+            // 
+            // txtAra
+            // 
+            txtAra.Location = new Point(743, 451);
+            txtAra.Name = "txtAra";
+            txtAra.Size = new Size(150, 31);
+            txtAra.TabIndex = 18;
+            txtAra.TextChanged += txtAra_TextChanged;
+            // 
             // UrunlerForm
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            ClientSize = new Size(1061, 660);
+            Controls.Add(txtAra);
+            Controls.Add(label7);
             Controls.Add(lblSeciliId);
             Controls.Add(btnSil);
             Controls.Add(btnGuncelle);
@@ -244,5 +265,7 @@
         private Button btnGuncelle;
         private Button btnSil;
         private Label lblSeciliId;
+        private Label label7;
+        private TextBox txtAra;
     }
 }

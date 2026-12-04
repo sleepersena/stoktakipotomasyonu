@@ -182,5 +182,33 @@ namespace stoktakipotomasyonu
         {
 
         }
+
+        
+        
+            // CANLI ARAMA VE FİLTRELEME (Her harf yazıldığında çalışır)
+        private void txtAra_TextChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                MySqlConnection baglanti = vb.BaglantiGetir();
+                baglanti.Open();
+
+                // Ürün adı veya barkod içinde aranan kelime geçiyorsa getir (LIKE operatörü)
+                string sorgu = "SELECT id AS 'ID', barkod AS 'Barkod', urun_adi AS 'Ürün Adı', kategori AS 'Kategori', stok_adedi AS 'Stok', alis_fiyati AS 'Alış Fiyatı', satis_fiyati AS 'Satış Fiyatı' FROM urunler WHERE urun_adi LIKE @aranan OR barkod LIKE @aranan";
+
+                MySqlDataAdapter adaptor = new MySqlDataAdapter(sorgu, baglanti);
+                adaptor.SelectCommand.Parameters.AddWithValue("@aranan", "%" + txtAra.Text.Trim() + "%");
+
+                DataTable tablo = new DataTable();
+                adaptor.Fill(tablo);
+
+                dgvUrunler.DataSource = tablo;
+                baglanti.Close();
+            }
+            catch (Exception hata)
+            {
+                MessageBox.Show("Arama hatası: " + hata.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
     }
-}
+    }
