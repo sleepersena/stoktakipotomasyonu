@@ -14,7 +14,6 @@ namespace stoktakipotomasyonu
 
         VeritabaniBaglantisi vb = new VeritabaniBaglantisi();
 
-        // Veritabanındaki tüm ürünleri DataGridView içine çeken metot
         private void UrunleriListele()
         {
             try
@@ -36,13 +35,23 @@ namespace stoktakipotomasyonu
             }
         }
 
-        // Form ilk açıldığında ürünleri otomatik listele
+        private void KutulariTemizle()
+        {
+            lblSeciliId.Text = "0";
+            txtBarkod.Clear();
+            txtUrunAdi.Clear();
+            txtKategori.Clear();
+            txtStok.Clear();
+            txtAlisFiyati.Clear();
+            txtSatisFiyati.Clear();
+        }
+
         private void UrunlerForm_Load(object sender, EventArgs e)
         {
             UrunleriListele();
         }
 
-        // Yeni ürün kaydetme butonu
+        // YENİ ÜRÜN EKLEME
         private void btnEkle_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtBarkod.Text) || string.IsNullOrWhiteSpace(txtUrunAdi.Text))
@@ -70,20 +79,108 @@ namespace stoktakipotomasyonu
                 baglanti.Close();
 
                 MessageBox.Show("Ürün başarıyla eklendi!", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                // Kutucukları temizle ve tabloyu yenile
-                txtBarkod.Clear();
-                txtUrunAdi.Clear();
-                txtKategori.Clear();
-                txtStok.Clear();
-                txtAlisFiyati.Clear();
-                txtSatisFiyati.Clear();
+                KutulariTemizle();
                 UrunleriListele();
             }
             catch (Exception hata)
             {
                 MessageBox.Show("Ekleme hatası: " + hata.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        // TABLODAN SATIR SEÇİLDİĞİNDE BİLGİLERİ KUTULARA AKTARMA
+        private void dgvUrunler_CellClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0) // Başlık satırına tıklanmadıysa
+            {
+                DataGridViewRow satir = dgvUrunler.Rows[e.RowIndex];
+
+                lblSeciliId.Text = satir.Cells["ID"].Value.ToString();
+                txtBarkod.Text = satir.Cells["Barkod"].Value.ToString();
+                txtUrunAdi.Text = satir.Cells["Ürün Adı"].Value.ToString();
+                txtKategori.Text = satir.Cells["Kategori"].Value.ToString();
+                txtStok.Text = satir.Cells["Stok"].Value.ToString();
+                txtAlisFiyati.Text = satir.Cells["Alış Fiyatı"].Value.ToString();
+                txtSatisFiyati.Text = satir.Cells["Satış Fiyatı"].Value.ToString();
+            }
+        }
+
+        // SEÇİLİ ÜRÜNÜ GÜNCELLEME
+        private void btnGuncelle_Click(object sender, EventArgs e)
+        {
+            if (lblSeciliId.Text == "0")
+            {
+                MessageBox.Show("Lütfen önce tablodan güncellenecek bir ürün seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            try
+            {
+                MySqlConnection baglanti = vb.BaglantiGetir();
+                baglanti.Open();
+
+                string sorgu = "UPDATE urunler SET barkod=@barkod, urun_adi=@ad, kategori=@kategori, stok_adedi=@stok, alis_fiyati=@alis, satis_fiyati=@satis WHERE id=@id";
+                MySqlCommand komut = new MySqlCommand(sorgu, baglanti);
+
+                komut.Parameters.AddWithValue("@id", Convert.ToInt32(lblSeciliId.Text));
+                komut.Parameters.AddWithValue("@barkod", txtBarkod.Text.Trim());
+                komut.Parameters.AddWithValue("@ad", txtUrunAdi.Text.Trim());
+                komut.Parameters.AddWithValue("@kategori", txtKategori.Text.Trim());
+                komut.Parameters.AddWithValue("@stok", Convert.ToInt32(txtStok.Text));
+                komut.Parameters.AddWithValue("@alis", Convert.ToDecimal(txtAlisFiyati.Text));
+                komut.Parameters.AddWithValue("@satis", Convert.ToDecimal(txtSatisFiyati.Text));
+
+                komut.ExecuteNonQuery();
+                baglanti.Close();
+
+                MessageBox.Show("Ürün bilgileri güncellendi!", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                KutulariTemizle();
+                UrunleriListele();
+            }
+            catch (Exception hata)
+            {
+                MessageBox.Show("Güncelleme hatası: " + hata.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // SEÇİLİ ÜRÜNÜ SİLME
+        private void btnSil_Click(object sender, EventArgs e)
+        {
+            if (lblSeciliId.Text == "0")
+            {
+                MessageBox.Show("Lütfen önce tablodan silinecek bir ürün seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            DialogResult onay = MessageBox.Show(txtUrunAdi.Text + " adlı ürünü silmek istediğinize emin misiniz?", "Silme Onayı", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (onay == DialogResult.Yes)
+            {
+                try
+                {
+                    MySqlConnection baglanti = vb.BaglantiGetir();
+                    baglanti.Open();
+
+                    string sorgu = "DELETE FROM urunler WHERE id=@id";
+                    MySqlCommand komut = new MySqlCommand(sorgu, baglanti);
+                    komut.Parameters.AddWithValue("@id", Convert.ToInt32(lblSeciliId.Text));
+
+                    komut.ExecuteNonQuery();
+                    baglanti.Close();
+
+                    MessageBox.Show("Ürün silindi!", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    KutulariTemizle();
+                    UrunleriListele();
+                }
+                catch (Exception hata)
+                {
+                    MessageBox.Show("Silme hatası: " + hata.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        private void dgvUrunler_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
         }
     }
 }

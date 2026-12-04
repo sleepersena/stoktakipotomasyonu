@@ -42,6 +42,9 @@
             txtSatisFiyati = new TextBox();
             btnEkle = new Button();
             dgvUrunler = new DataGridView();
+            btnGuncelle = new Button();
+            btnSil = new Button();
+            lblSeciliId = new Label();
             ((System.ComponentModel.ISupportInitialize)dgvUrunler).BeginInit();
             SuspendLayout();
             // 
@@ -154,17 +157,52 @@
             // dgvUrunler
             // 
             dgvUrunler.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvUrunler.Location = new Point(428, 22);
+            dgvUrunler.Location = new Point(312, 48);
             dgvUrunler.Name = "dgvUrunler";
             dgvUrunler.RowHeadersWidth = 62;
-            dgvUrunler.Size = new Size(360, 225);
+            dgvUrunler.Size = new Size(360, 358);
             dgvUrunler.TabIndex = 13;
+            dgvUrunler.CellClick += dgvUrunler_CellClick;
+            dgvUrunler.CellContentClick += dgvUrunler_CellContentClick;
+            // 
+            // btnGuncelle
+            // 
+            btnGuncelle.Location = new Point(325, 329);
+            btnGuncelle.Name = "btnGuncelle";
+            btnGuncelle.Size = new Size(112, 34);
+            btnGuncelle.TabIndex = 14;
+            btnGuncelle.Text = "Güncelle";
+            btnGuncelle.UseVisualStyleBackColor = true;
+            btnGuncelle.Click += btnGuncelle_Click;
+            // 
+            // btnSil
+            // 
+            btnSil.Location = new Point(457, 329);
+            btnSil.Name = "btnSil";
+            btnSil.Size = new Size(100, 34);
+            btnSil.TabIndex = 15;
+            btnSil.Text = "Sil";
+            btnSil.UseVisualStyleBackColor = true;
+            btnSil.Click += btnSil_Click;
+            // 
+            // lblSeciliId
+            // 
+            lblSeciliId.AutoSize = true;
+            lblSeciliId.Location = new Point(598, 334);
+            lblSeciliId.Name = "lblSeciliId";
+            lblSeciliId.Size = new Size(22, 25);
+            lblSeciliId.TabIndex = 16;
+            lblSeciliId.Text = "0";
+            lblSeciliId.Visible = false;
             // 
             // UrunlerForm
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(lblSeciliId);
+            Controls.Add(btnSil);
+            Controls.Add(btnGuncelle);
             Controls.Add(dgvUrunler);
             Controls.Add(btnEkle);
             Controls.Add(txtSatisFiyati);
@@ -203,5 +241,8 @@
         private TextBox txtSatisFiyati;
         private Button btnEkle;
         private DataGridView dgvUrunler;
+        private Button btnGuncelle;
+        private Button btnSil;
+        private Label lblSeciliId;
     }
 }
