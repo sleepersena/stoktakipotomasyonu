@@ -28,32 +28,78 @@
         /// </summary>
         private void InitializeComponent()
         {
-            button1 = new Button();
+            label1 = new Label();
+            txtKullaniciAdi = new TextBox();
+            label2 = new Label();
+            txtSifre = new TextBox();
+            btnGiris = new Button();
             SuspendLayout();
             // 
-            // button1
+            // label1
             // 
-            button1.Location = new Point(75, 110);
-            button1.Name = "button1";
-            button1.Size = new Size(112, 34);
-            button1.TabIndex = 0;
-            button1.Text = "button1";
-            button1.UseVisualStyleBackColor = true;
-            button1.Click += button1_Click;
+            label1.AutoSize = true;
+            label1.Location = new Point(38, 40);
+            label1.Name = "label1";
+            label1.Size = new Size(111, 25);
+            label1.TabIndex = 0;
+            label1.Text = "Kullanıcı Adı:";
+            // 
+            // txtKullaniciAdi
+            // 
+            txtKullaniciAdi.Location = new Point(155, 34);
+            txtKullaniciAdi.Name = "txtKullaniciAdi";
+            txtKullaniciAdi.Size = new Size(150, 31);
+            txtKullaniciAdi.TabIndex = 1;
+            // 
+            // label2
+            // 
+            label2.AutoSize = true;
+            label2.Location = new Point(38, 87);
+            label2.Name = "label2";
+            label2.Size = new Size(51, 25);
+            label2.TabIndex = 2;
+            label2.Text = "Şifre:";
+            // 
+            // txtSifre
+            // 
+            txtSifre.Location = new Point(155, 81);
+            txtSifre.Name = "txtSifre";
+            txtSifre.PasswordChar = '*';
+            txtSifre.Size = new Size(150, 31);
+            txtSifre.TabIndex = 3;
+            // 
+            // btnGiris
+            // 
+            btnGiris.Location = new Point(44, 146);
+            btnGiris.Name = "btnGiris";
+            btnGiris.Size = new Size(112, 34);
+            btnGiris.TabIndex = 4;
+            btnGiris.Text = "Giriş Yap";
+            btnGiris.UseVisualStyleBackColor = true;
+            btnGiris.Click += btnGiris_Click;
             // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
-            Controls.Add(button1);
+            Controls.Add(btnGiris);
+            Controls.Add(txtSifre);
+            Controls.Add(label2);
+            Controls.Add(txtKullaniciAdi);
+            Controls.Add(label1);
             Name = "Form1";
             Text = "Form1";
             ResumeLayout(false);
+            PerformLayout();
         }
 
         #endregion
 
-        private Button button1;
+        private Label label1;
+        private TextBox txtKullaniciAdi;
+        private Label label2;
+        private TextBox txtSifre;
+        private Button btnGiris;
     }
 }
