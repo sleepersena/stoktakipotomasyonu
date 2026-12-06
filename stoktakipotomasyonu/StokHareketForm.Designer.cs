@@ -100,7 +100,7 @@
             // 
             cmbIslemTuru.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbIslemTuru.FormattingEnabled = true;
-            cmbIslemTuru.Items.AddRange(new object[] { "Giriş ", "Çıkış" });
+            cmbIslemTuru.Items.AddRange(new object[] { "Giriş", "Çıkış" });
             cmbIslemTuru.Location = new Point(236, 139);
             cmbIslemTuru.Name = "cmbIslemTuru";
             cmbIslemTuru.Size = new Size(182, 33);

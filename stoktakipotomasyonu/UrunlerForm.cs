@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data;
+using System.Drawing;
 using System.Windows.Forms;
 using MySql.Data.MySqlClient;
 
@@ -13,6 +14,28 @@ namespace stoktakipotomasyonu
         }
 
         VeritabaniBaglantisi vb = new VeritabaniBaglantisi();
+
+        // Stoğu 5 ve altında olan satırları kırmızı renkle vurgular
+        private void KritikStokBoyama()
+        {
+            foreach (DataGridViewRow satir in dgvUrunler.Rows)
+            {
+                if (satir.Cells["Stok"].Value != null && satir.Cells["Stok"].Value != DBNull.Value)
+                {
+                    int stok = Convert.ToInt32(satir.Cells["Stok"].Value);
+                    if (stok <= 5)
+                    {
+                        satir.DefaultCellStyle.BackColor = Color.LightCoral;
+                        satir.DefaultCellStyle.ForeColor = Color.White;
+                    }
+                    else
+                    {
+                        satir.DefaultCellStyle.BackColor = Color.White;
+                        satir.DefaultCellStyle.ForeColor = Color.Black;
+                    }
+                }
+            }
+        }
 
         private void UrunleriListele()
         {
@@ -28,6 +51,8 @@ namespace stoktakipotomasyonu
 
                 dgvUrunler.DataSource = tablo;
                 baglanti.Close();
+
+                KritikStokBoyama(); // <-- İpucunda bahsedilen satır tam olarak buraya eklendi
             }
             catch (Exception hata)
             {
@@ -91,7 +116,7 @@ namespace stoktakipotomasyonu
         // TABLODAN SATIR SEÇİLDİĞİNDE BİLGİLERİ KUTULARA AKTARMA
         private void dgvUrunler_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex >= 0) // Başlık satırına tıklanmadıysa
+            if (e.RowIndex >= 0)
             {
                 DataGridViewRow satir = dgvUrunler.Rows[e.RowIndex];
 
@@ -178,14 +203,7 @@ namespace stoktakipotomasyonu
             }
         }
 
-        private void dgvUrunler_CellContentClick(object sender, DataGridViewCellEventArgs e)
-        {
-
-        }
-
-        
-        
-            // CANLI ARAMA VE FİLTRELEME (Her harf yazıldığında çalışır)
+        // CANLI ARAMA VE FİLTRELEME
         private void txtAra_TextChanged(object sender, EventArgs e)
         {
             try
@@ -193,7 +211,6 @@ namespace stoktakipotomasyonu
                 MySqlConnection baglanti = vb.BaglantiGetir();
                 baglanti.Open();
 
-                // Ürün adı veya barkod içinde aranan kelime geçiyorsa getir (LIKE operatörü)
                 string sorgu = "SELECT id AS 'ID', barkod AS 'Barkod', urun_adi AS 'Ürün Adı', kategori AS 'Kategori', stok_adedi AS 'Stok', alis_fiyati AS 'Alış Fiyatı', satis_fiyati AS 'Satış Fiyatı' FROM urunler WHERE urun_adi LIKE @aranan OR barkod LIKE @aranan";
 
                 MySqlDataAdapter adaptor = new MySqlDataAdapter(sorgu, baglanti);
@@ -204,6 +221,8 @@ namespace stoktakipotomasyonu
 
                 dgvUrunler.DataSource = tablo;
                 baglanti.Close();
+
+                KritikStokBoyama(); // <-- Arama yapıldığında da renklerin korunması için eklendi
             }
             catch (Exception hata)
             {
@@ -211,4 +230,4 @@ namespace stoktakipotomasyonu
             }
         }
     }
-    }
+}

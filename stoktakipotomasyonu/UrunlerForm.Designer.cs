@@ -165,7 +165,6 @@
             dgvUrunler.Size = new Size(536, 517);
             dgvUrunler.TabIndex = 13;
             dgvUrunler.CellClick += dgvUrunler_CellClick;
-            dgvUrunler.CellContentClick += dgvUrunler_CellContentClick;
             // 
             // btnGuncelle
             // 

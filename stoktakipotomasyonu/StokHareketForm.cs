@@ -27,8 +27,8 @@ namespace stoktakipotomasyonu
                 DataTable tablo = new DataTable();
                 adaptor.Fill(tablo);
 
-                cmbUrunler.DisplayMember = "urun_adi"; // Ekranda görünecek sütun
-                cmbUrunler.ValueMember = "id";         // Arka planda tutulacak ID değeri
+                cmbUrunler.DisplayMember = "urun_adi";
+                cmbUrunler.ValueMember = "id";
                 cmbUrunler.DataSource = tablo;
 
                 baglanti.Close();
@@ -92,7 +92,7 @@ namespace stoktakipotomasyonu
             UrunleriYukle();
             HareketleriListele();
             if (cmbIslemTuru.Items.Count > 0)
-                cmbIslemTuru.SelectedIndex = 0; // Varsayılan olarak 'Giriş' seçili gelsin
+                cmbIslemTuru.SelectedIndex = 0;
             MevcutStokGetir();
         }
 
@@ -118,11 +118,14 @@ namespace stoktakipotomasyonu
 
             int urunId = Convert.ToInt32(cmbUrunler.SelectedValue);
             string urunAdi = cmbUrunler.Text;
-            string islemTuru = cmbIslemTuru.Text;
+            string islemTuru = cmbIslemTuru.Text.Trim();
             int mevcutStok = Convert.ToInt32(lblMevcutStok.Text);
 
+            // Büyük/küçük harfe veya Türkçe karakter farkına takılmadan Giriş/Çıkış kontrolü
+            bool girisMi = islemTuru.StartsWith("G", StringComparison.OrdinalIgnoreCase);
+
             // Eksi stoğa düşmeyi engelle
-            if (islemTuru == "Çıkış" && miktar > mevcutStok)
+            if (!girisMi && miktar > mevcutStok)
             {
                 MessageBox.Show("Yetersiz stok! Mevcut stoktan fazla çıkış yapılamaz.", "Stok Uyarısı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
@@ -143,7 +146,7 @@ namespace stoktakipotomasyonu
                 hareketKomut.ExecuteNonQuery();
 
                 // B) Ana ürünler tablosundaki stok adedini güncelle
-                string stokSorgu = islemTuru == "Giriş"
+                string stokSorgu = girisMi
                     ? "UPDATE urunler SET stok_adedi = stok_adedi + @miktar WHERE id = @uid"
                     : "UPDATE urunler SET stok_adedi = stok_adedi - @miktar WHERE id = @uid";
 
