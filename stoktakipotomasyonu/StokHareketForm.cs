@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Data;
+using System.IO;
+using System.Text;
 using System.Windows.Forms;
 using MySql.Data.MySqlClient;
 
@@ -121,10 +123,8 @@ namespace stoktakipotomasyonu
             string islemTuru = cmbIslemTuru.Text.Trim();
             int mevcutStok = Convert.ToInt32(lblMevcutStok.Text);
 
-            // Büyük/küçük harfe veya Türkçe karakter farkına takılmadan Giriş/Çıkış kontrolü
             bool girisMi = islemTuru.StartsWith("G", StringComparison.OrdinalIgnoreCase);
 
-            // Eksi stoğa düşmeyi engelle
             if (!girisMi && miktar > mevcutStok)
             {
                 MessageBox.Show("Yetersiz stok! Mevcut stoktan fazla çıkış yapılamaz.", "Stok Uyarısı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -136,7 +136,6 @@ namespace stoktakipotomasyonu
                 MySqlConnection baglanti = vb.BaglantiGetir();
                 baglanti.Open();
 
-                // A) Hareket geçmişi tablosuna kaydet
                 string hareketSorgu = "INSERT INTO stok_hareketleri (urun_id, urun_adi, islem_turu, miktar) VALUES (@uid, @uad, @tur, @miktar)";
                 MySqlCommand hareketKomut = new MySqlCommand(hareketSorgu, baglanti);
                 hareketKomut.Parameters.AddWithValue("@uid", urunId);
@@ -145,7 +144,6 @@ namespace stoktakipotomasyonu
                 hareketKomut.Parameters.AddWithValue("@miktar", miktar);
                 hareketKomut.ExecuteNonQuery();
 
-                // B) Ana ürünler tablosundaki stok adedini güncelle
                 string stokSorgu = girisMi
                     ? "UPDATE urunler SET stok_adedi = stok_adedi + @miktar WHERE id = @uid"
                     : "UPDATE urunler SET stok_adedi = stok_adedi - @miktar WHERE id = @uid";
@@ -166,6 +164,87 @@ namespace stoktakipotomasyonu
             catch (Exception hata)
             {
                 MessageBox.Show("İşlem hatası: " + hata.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // 5. İKİ TARİH ARASI FİLTRELEME
+        private void btnFiltrele_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                MySqlConnection baglanti = vb.BaglantiGetir();
+                baglanti.Open();
+
+                string sorgu = "SELECT id AS 'ID', urun_adi AS 'Ürün Adı', islem_turu AS 'İşlem', miktar AS 'Miktar', tarih AS 'Tarih' FROM stok_hareketleri WHERE tarih BETWEEN @baslangic AND @bitis ORDER BY id DESC";
+                MySqlDataAdapter adaptor = new MySqlDataAdapter(sorgu, baglanti);
+
+                // Başlangıç gününün 00:00:00 anından, bitiş gününün 23:59:59 anına kadar kapsar
+                adaptor.SelectCommand.Parameters.AddWithValue("@baslangic", dtpBaslangic.Value.Date);
+                adaptor.SelectCommand.Parameters.AddWithValue("@bitis", dtpBitis.Value.Date.AddDays(1).AddSeconds(-1));
+
+                DataTable tablo = new DataTable();
+                adaptor.Fill(tablo);
+
+                dgvHareketler.DataSource = tablo;
+                baglanti.Close();
+            }
+            catch (Exception hata)
+            {
+                MessageBox.Show("Filtreleme hatası: " + hata.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // 6. TABLOYU EXCEL (CSV) DOSYASI OLARAK DIŞA AKTARMA
+        private void btnExcelAktar_Click(object sender, EventArgs e)
+        {
+            if (dgvHareketler.Rows.Count == 0)
+            {
+                MessageBox.Show("Dışa aktarılacak kayıt bulunamadı.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            SaveFileDialog kaydetPenceresi = new SaveFileDialog();
+            kaydetPenceresi.Filter = "Excel Dosyası (*.csv)|*.csv";
+            kaydetPenceresi.FileName = "Stok_Hareket_Raporu_" + DateTime.Now.ToString("yyyyMMdd") + ".csv";
+
+            if (kaydetPenceresi.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    StringBuilder sb = new StringBuilder();
+
+                    // Sütun başlıklarını yaz (Türkiye Excel uyumu için noktalı virgül ';' kullanılır)
+                    for (int i = 0; i < dgvHareketler.Columns.Count; i++)
+                    {
+                        sb.Append(dgvHareketler.Columns[i].HeaderText);
+                        if (i < dgvHareketler.Columns.Count - 1)
+                            sb.Append(";");
+                    }
+                    sb.AppendLine();
+
+                    // Satır verilerini yaz
+                    foreach (DataGridViewRow satir in dgvHareketler.Rows)
+                    {
+                        if (!satir.IsNewRow)
+                        {
+                            for (int i = 0; i < dgvHareketler.Columns.Count; i++)
+                            {
+                                sb.Append(satir.Cells[i].Value?.ToString());
+                                if (i < dgvHareketler.Columns.Count - 1)
+                                    sb.Append(";");
+                            }
+                            sb.AppendLine();
+                        }
+                    }
+
+                    // Türkçe karakterlerin (ş, ğ, ü, ö, ç, İ) Excel'de bozulmaması için UTF8 BOM ile kaydet
+                    File.WriteAllText(kaydetPenceresi.FileName, sb.ToString(), Encoding.UTF8);
+                    MessageBox.Show("Rapor başarıyla Excel dosyası olarak kaydedildi!", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception hata)
+                {
+                    MessageBox.Show("Dışa aktarma hatası: " + hata.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
         }
     }

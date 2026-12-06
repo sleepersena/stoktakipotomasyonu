@@ -38,6 +38,12 @@
             txtMiktar = new TextBox();
             btnKaydet = new Button();
             dgvHareketler = new DataGridView();
+            label5 = new Label();
+            dtpBaslangic = new DateTimePicker();
+            label6 = new Label();
+            dtpBitis = new DateTimePicker();
+            btnFiltrele = new Button();
+            btnExcelAktar = new Button();
             ((System.ComponentModel.ISupportInitialize)dgvHareketler).BeginInit();
             SuspendLayout();
             // 
@@ -126,17 +132,77 @@
             // dgvHareketler
             // 
             dgvHareketler.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvHareketler.Location = new Point(428, 12);
+            dgvHareketler.Location = new Point(476, 139);
             dgvHareketler.Name = "dgvHareketler";
             dgvHareketler.RowHeadersWidth = 62;
-            dgvHareketler.Size = new Size(360, 385);
+            dgvHareketler.Size = new Size(560, 385);
             dgvHareketler.TabIndex = 9;
+            // 
+            // label5
+            // 
+            label5.AutoSize = true;
+            label5.Location = new Point(479, 51);
+            label5.Name = "label5";
+            label5.Size = new Size(94, 25);
+            label5.TabIndex = 10;
+            label5.Text = "Başlangıç :";
+            // 
+            // dtpBaslangic
+            // 
+            dtpBaslangic.Format = DateTimePickerFormat.Short;
+            dtpBaslangic.Location = new Point(596, 47);
+            dtpBaslangic.Name = "dtpBaslangic";
+            dtpBaslangic.Size = new Size(150, 31);
+            dtpBaslangic.TabIndex = 11;
+            // 
+            // label6
+            // 
+            label6.AutoSize = true;
+            label6.Location = new Point(479, 100);
+            label6.Name = "label6";
+            label6.Size = new Size(53, 25);
+            label6.TabIndex = 12;
+            label6.Text = "Bitiş :";
+            // 
+            // dtpBitis
+            // 
+            dtpBitis.Format = DateTimePickerFormat.Short;
+            dtpBitis.Location = new Point(596, 102);
+            dtpBitis.Name = "dtpBitis";
+            dtpBitis.Size = new Size(150, 31);
+            dtpBitis.TabIndex = 13;
+            // 
+            // btnFiltrele
+            // 
+            btnFiltrele.Location = new Point(878, 46);
+            btnFiltrele.Name = "btnFiltrele";
+            btnFiltrele.Size = new Size(158, 34);
+            btnFiltrele.TabIndex = 14;
+            btnFiltrele.Text = "Filtrele";
+            btnFiltrele.UseVisualStyleBackColor = true;
+            btnFiltrele.Click += btnFiltrele_Click;
+            // 
+            // btnExcelAktar
+            // 
+            btnExcelAktar.Location = new Point(878, 100);
+            btnExcelAktar.Name = "btnExcelAktar";
+            btnExcelAktar.Size = new Size(158, 34);
+            btnExcelAktar.TabIndex = 15;
+            btnExcelAktar.Text = "Excel'e Aktar";
+            btnExcelAktar.UseVisualStyleBackColor = true;
+            btnExcelAktar.Click += btnExcelAktar_Click;
             // 
             // StokHareketForm
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            ClientSize = new Size(1288, 638);
+            Controls.Add(btnExcelAktar);
+            Controls.Add(btnFiltrele);
+            Controls.Add(dtpBitis);
+            Controls.Add(label6);
+            Controls.Add(dtpBaslangic);
+            Controls.Add(label5);
             Controls.Add(dgvHareketler);
             Controls.Add(btnKaydet);
             Controls.Add(txtMiktar);
@@ -167,5 +233,11 @@
         private TextBox txtMiktar;
         private Button btnKaydet;
         private DataGridView dgvHareketler;
+        private Label label5;
+        private DateTimePicker dtpBaslangic;
+        private Label label6;
+        private DateTimePicker dtpBitis;
+        private Button btnFiltrele;
+        private Button btnExcelAktar;
     }
 }
